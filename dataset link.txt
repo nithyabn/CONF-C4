@@ -1,0 +1,19 @@
+
+
+
+same for paper4
+
+
+
+https://www.kaggle.com/datasets/galaxyh/kdd-cup-1999-data
+
+
+
+
+
+0 for normal or 
+1 for snmpget attack or 
+2 for smurf or 
+3 for guess password or 
+4 for satan or 
+5 for mscan attacks.

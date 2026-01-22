@@ -1,0 +1,288 @@
+import pandas as pd, numpy as np
+# from colorama import Fore, init
+import matplotlib.pyplot as plt
+from other.Confusion_matrix import *
+import statistics,cv2
+from matplotlib import style
+# style.use('seaborn-whitegrid')
+from sklearn.preprocessing import label_binarize
+from sklearn.metrics import roc_curve, auc
+rn=0
+
+
+
+
+def roc_plot_multi(y_test,y_score1,label,y,clr):
+    plt.figure()
+    for ii in range(len(y_score1)):
+        y_score=y_score1[ii][:len(y_test)]
+        # Binarize
+        y_test = label_binarize(y_test, classes=[0, 1, 2, 3, 4])
+        y_score = label_binarize(y_score, classes=[0, 1, 2, 3, 4])
+        n_classes = y_test.shape[1]
+
+        # Compute ROC curve and ROC area for each class
+        fpr = dict()
+        tpr = dict()
+        roc_auc = dict()
+        for i in range(n_classes):
+            fpr[i], tpr[i], _ = roc_curve(y_test[:, i], y_score[:, i])
+            roc_auc[i] = auc(fpr[i], tpr[i])
+
+        # Compute micro-average ROC curve and ROC area
+        fpr["micro"], tpr["micro"], _ = roc_curve(y_test.ravel(), y_score.ravel())
+        roc_auc["micro"] = auc(fpr["micro"], tpr["micro"])
+        plt.plot(fpr[2], tpr[2], label=label[ii] + '(area = %0.2f)' % roc_auc[2],color=clr[ii])
+
+    plt.plot([0, 1], [0, 1], 'k--')
+    plt.xlim([0.0, 1.0])
+    plt.ylim([0.0, 1.05])
+    plt.xlabel('False Positive Rate')
+    plt.ylabel('True Positive Rate')
+    plt.title('Receiver operating characteristic')
+    plt.legend(loc="lower right")
+    plt.savefig('Results/' + str(y) + '/'+str(y)+'_roc.png')
+    plt.show(block=False)
+
+def roc_plot(y_test,y_score1,label,y,clr):
+    plt.figure()
+    for ii in range(len(y_score1)):
+        y_score=y_score1[ii][:len(y_test)]
+
+        # Compute ROC curve and ROC area for each class
+        fpr = dict()
+        tpr = dict()
+        roc_auc = dict()
+        fpr[0], tpr[0], _ = roc_curve(y_test, y_score)
+        roc_auc[0] = auc(fpr[0], tpr[0])
+        # Compute micro-average ROC curve and ROC area
+        fpr["micro"], tpr["micro"], _ = roc_curve(y_test.ravel(), y_score)
+        roc_auc["micro"] = auc(fpr["micro"], tpr["micro"])
+        plt.plot(fpr[0], tpr[0], label=label[ii] + '(area = %0.2f)' % roc_auc[0],color=clr[ii])
+
+    plt.plot([0, 1], [0, 1], 'k--')
+    plt.xlim([0.0, 1.0])
+    plt.ylim([0.0, 1.05])
+    plt.xlabel('False Positive Rate')
+    plt.ylabel('True Positive Rate')
+    plt.title('Receiver operating characteristic')
+    plt.legend(loc="lower right")
+    plt.savefig('Results/' + str(y) + '/'+str(y)+'_roc.png')
+    plt.show(block=False)
+
+
+
+def stat_analysis(xx):
+    mn = np.mean(xx, axis=0).reshape(-1, 1)
+    mdn = np.median(xx, axis=0).reshape(-1, 1)
+    std_dev = np.std(xx, axis=0).reshape(-1, 1)
+    min = np.min(xx, axis=0).reshape(-1, 1)
+    mx = np.max(xx, axis=0).reshape(-1, 1)
+    return np.concatenate((mn, mdn, std_dev, min, mx), axis=1)
+
+def roc_plot(y_test, y_score1, label, db, cond):
+    plt.figure()
+    for ii in range(len(y_score1)):
+        y_score = y_score1[ii][:len(y_test)]
+
+        # Compute ROC curve and ROC area for each class
+        fpr = dict()
+        tpr = dict()
+        roc_auc = dict()
+        fpr[0], tpr[0], _ = roc_curve(y_test, y_score)
+        roc_auc[0] = auc(fpr[0], tpr[0])
+        # Compute micro-average ROC curve and ROC area
+        fpr["micro"], tpr["micro"], _ = roc_curve(y_test.ravel(), y_score)
+        roc_auc["micro"] = auc(fpr["micro"], tpr["micro"])
+        plt.plot(fpr[0], tpr[0], label=label[ii])
+
+        # plt.plot(fpr[0], tpr[0], label=label[ii] + '(area = %0.2f)' % roc_auc[0])
+
+    plt.plot([0, 1], [0, 1], 'k--')
+    plt.xlim([0.0, 1.0])
+    plt.ylim([0.0, 1.05])
+    plt.xlabel('False Positive Rate')
+    plt.ylabel('True Positive Rate')
+    plt.title('Receiver operating characteristic')
+    plt.legend(loc="lower right")
+    plt.savefig('Results/DB' + str(db) + '/' + cond + '/' + '_roc.png')
+    plt.show(block=False)
+
+
+
+def plotresult():
+        db=1
+        from colorama import Fore, init
+        # clmn = ['BASE1', 'BASE2', 'BIGRU',  'LINKNET','CNN',  'SQUEEZENET','BILSTM', 'PROPOSED']
+        lp1 = ['60', '70', '80', '90']
+        custom_colors = [ '#58395c','#e19df2', '#9a9e47',  '#a36b56','#59fcff','r','#9095f0', '#f74a5e']
+        # custom_colors = ['#9c9a95','#26fc78', '#d927be', '#8f8c36',  '#793a99','#6a8d8f','#f5f542', '#f74a5e']
+
+        # act = np.load('pre_evaluated/saved/Actual-' + cond + lp1[2] + str(db) + '.npy')
+        # pred = np.load('pre_evaluated/saved/Predicted-' + cond + lp1[2] + str(db) + '.npy')
+        # roc_plot(act, pred, clmn, db, cond)
+        encryption_methds = ['BLOWFISH', 'RSA',  'AES', 'FERNET']
+        key_size = ['16', '32', '64', '128']
+        clmn = ['KPA', 'CPA', 'CCA', 'False Injection Attack']
+
+        # KPA
+        print(clmn[0])
+        KPA = np.load(f'pre_evaluated/saved/KPA.npy')
+        df = pd.DataFrame(KPA, index=key_size, columns=encryption_methds)
+        print(df.to_markdown())
+        print('\n')
+        df.to_csv('Results/' + clmn[0] + '.csv')
+
+        # CPA
+        print(clmn[1])
+        CPA = np.load(f'pre_evaluated/saved/CPA.npy')
+        df = pd.DataFrame(CPA, index=key_size, columns=encryption_methds)
+        print(df.to_markdown())
+        print('\n')
+        df.to_csv('Results/' + clmn[1] + '.csv')
+
+        # CCA
+        print(clmn[2])
+        CCA = np.load(f'pre_evaluated/saved/CCA.npy')
+        df = pd.DataFrame(CCA, index=key_size, columns=encryption_methds)
+        print(df.to_markdown())
+        print('\n')
+        df.to_csv('Results/' + clmn[2] + '.csv')
+
+        # FIA
+        print(clmn[3])
+        FIA = np.load(f'pre_evaluated/saved/FIA.npy')
+        df = pd.DataFrame(FIA, index=key_size, columns=encryption_methds)
+        print(df.to_markdown())
+        print('\n')
+        df.to_csv('Results/' + clmn[3] + '.csv')
+
+        clmn = ['BIGRU', 'Alexnet', 'Densenet', 'ghostnet', 'QNN', 'Improved CNN-based QNN']
+
+        val = pd.read_csv('pre_evaluated/saved/Performance-' + str(db) + '.csv', index_col=[0, 1])
+        new_ = val.loc[([60, 70, 80, 90], 'accuracy'), :]
+        new = new_.values
+        aa = stat_analysis(new)
+
+        # comp_tf0 = new.copy()
+        # fig = plt.figure()
+        # axes = fig.add_subplot(111)
+        # ax =sns.boxplot(data=comp_tf0, orient='h', palette=custom_colors)
+        # plt.xlabel('Fitness')
+        # plt.ylabel('Iteration')
+        # handles = [plt.Line2D([0], [0], marker='s', color='w', label=label,
+        #                       markerfacecolor=color, markersize=10) for label, color in zip(clmn, custom_colors)]
+        #
+        # ax.legend(handles=handles, loc='upper right')
+        # fig.savefig('Results/boxplot.tif', bbox_inches='tight')
+
+        indx = ['Mean', 'Median', 'Std', 'Min', 'Max']
+        d = pd.DataFrame(aa.transpose(), columns=clmn, index=indx)
+        d.to_csv('Results/'+'statistical_test_based_on_accuracy.csv')
+
+
+        # # ablation atudy #
+        # name1 = ['Accuracy', 'Sensitivity', 'Specificity', 'Precision', 'F_measure', 'MCC', 'NPV', 'FPR', 'FNR']
+        # ablation = pd.read_csv(f'pre_evaluated/saved/ablation_study' + str(db) + '.csv', header=0)
+        # print('\nfeature comparison')
+        # cla_tab = ablation.iloc[:, 1:].values
+        # Tab = np.empty([len(name1), cla_tab.shape[1] + 1])
+        # Tab[:, :Tab.shape[1] - 1] = cla_tab
+        # # Tab[:, Tab.shape[1] - 2] =val['shufflenet'][int(lp1[2])].values
+        # Tab[:, Tab.shape[1] - 1] = val.loc[([int(lp1[2])]), :]['PROPOSED'].values
+        # df = pd.DataFrame(Tab, columns=['with conventional segmentation','with  conventional MBP', 'without segmentation', 'without preprocessing','p-cnn+linknet',
+        #                            'proposed'],
+        #                   index=name1)
+        # print(df.to_markdown())
+        # df.to_csv(f'Results/'+'ablation_study_80' + '.csv')
+
+
+
+
+        # training % varied results #
+        name1= ['Accuracy', 'Sensitivity', 'Specificity', 'Precision', 'F_measure', 'MCC', 'NPV', 'FPR', 'FNR']
+
+        indx = ['accuracy', 'sensitivity', 'specificity', 'precision', 'f_measure', 'mcc', 'npv', 'fpr', 'fnr']
+        plot_result = pd.read_csv('pre_evaluated/saved/Performance-' + str(db) + '.csv', index_col=[0, 1])
+        plot_result.columns = clmn
+        for i in range(60, 91, 10):
+            avg = plot_result.loc[i, :]
+            avg.reset_index(drop=True, level=0)
+            # avg.to_csv(f'Results/' + str(i) +'-' +cond+ '.csv')
+            if db == 1:
+                print('\n\t', Fore.RED + str(i))
+            else:
+                print('\n\t', Fore.RED + str(i))
+            print(avg.to_markdown())
+
+        if db == 1:
+            print('\n\t', Fore.MAGENTA + 'Statistical Analysis')
+        else:
+            print('\n\t', Fore.BLUE + 'Statistical Analysis')
+        print(pd.read_csv('Results/'+'statistical_test_based_on_accuracy.csv', header=0).to_markdown())
+
+        def hatching_plot(X, clr=None, index=None, xlabel=None, ylable=None, case=None):
+            import matplotlib.pyplot as plt
+            from matplotlib.patches import Ellipse, Polygon
+            br1 = np.arange(4)
+            plt.style.use('grayscale')
+            plt.figure(figsize=[9, 6])
+            plt.rc('font', weight='bold')
+            # plt.figure()
+            # hatches = ['//', '..', '\\\\', 'oo', '--', '++', 'xx', 'OO', '||', '**']
+            # hatches = ['/o', '\\|', '|*', '-\\', '+o', 'x*', 'o-', 'O|', 'O.', '*-']
+            hatches = ['/o', '\\|', '|.', '-\\', '--', 'xo', 'o-', 'O|', 'O.', '*-']
+            for i in range(X.shape[1]):
+                plt.bar(br1, X[:, i], color=clr[i], width=0.1,
+                        edgecolor='k', linewidth=1.2, label=index[i], hatch=hatches[i], zorder=3)
+
+                br1 = [x + 0.105 for x in br1]
+            plt.subplots_adjust(bottom=0.3)
+            # plt.grid(color='g', linestyle=':', linewidth=1.2)
+            plt.legend(loc='lower center', bbox_to_anchor=(0.5, -0.5), fontsize=14, ncol=3,
+                       frameon=True, framealpha=1, edgecolor='black', fancybox=True)
+            plt.xlabel(xlabel, weight='bold', size=18)
+            plt.ylabel(ylable, weight='bold', size=18)
+            plt.xticks([r + 0.3 for r in range(4)],
+                       ['60', '70', '80', '90'], size=14)
+            plt.yticks(size=14)
+            plt.grid(True, which='major', color='k', axis='both', linestyle='-', linewidth=0.75, zorder=0)
+            plt.grid(True, which='minor', color='r', axis='both', linestyle=':', linewidth=0.5, zorder=0)
+            for spine in plt.gca().spines.values():
+                spine.set_linewidth(2)
+            # Enable minor ticks
+            plt.minorticks_on()
+            plt.savefig(f'Results/'+ylable+'.png', dpi=800)
+
+        marker_list =['1','v', 'P', 'h', '*','^', 'p', 'H']
+        for idx, jj in enumerate(indx):
+            plt.rc('font', weight='bold')  ###### legend bold
+            new_ = plot_result.loc[([60, 70, 80, 90], [jj]), :]
+            new_.reset_index(drop=True, level=1, inplace=True)
+            print('\n',new_.to_markdown())
+            new_.to_csv('Results/'+ jj + 'Graph.csv')
+            plt.rc('font', weight='bold')
+            # ax = new_.plot(figsize=(10, 6), kind='bar', width=0.8, use_index=True, rot=0, color=custom_colors, edgecolor='black')
+            # fig, ax = plt.subplots(figsize=(10, 6))
+            # line_styles = [(0, (3, 5, 1, 5)), (0, (5, 10)),'-', '--', '-.', ':', '-', '--']
+
+
+            hatching_plot(new_.values,custom_colors, clmn ,'Training Data(%)',name1[idx])
+            # fig, ax = plt.subplots(figsize=(12, 6))
+            # for i, column in enumerate(new_.columns):
+            #     ax.plot(new_.index, new_[column], marker=marker_list[i], linestyle='-.', color=custom_colors[i], linewidth=3, markersize=15, label=column,markerfacecolor='pink',markeredgewidth=2,markeredgecolor='#7313c2')
+
+            # plt.xlabel('Training Data(%)' ,fontname='ARIAL', weight='bold', size=14)
+            # plt.ylabel(jj.upper(),fontname='ARIAL', weight='bold', size=14)
+            # plt.subplots_adjust(bottom=0.2)
+            # plt.legend(loc='lower center', bbox_to_anchor=(0.5, -0.3), ncol=5)
+            # plt.grid(color='k', linestyle=':', linewidth=1)
+            # for spine in plt.gca().spines.values():spine.set_linewidth(3)
+            # plt.savefig('Results/'+ jj + '.png')
+            plt.show(block=False)
+        plt.show()
+
+
+
+
+
